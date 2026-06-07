@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>相場格言 — 今日の相場にあった格言を</title>
+<meta name="description" content="今日の株式市場の状況をAIが分析し、ぴったりの相場格言をお届けします。日経平均・TOPIX・S&P500・NASDAQ対応。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500;700&family=Zen+Old+Mincho:wght@400;700&display=swap" rel="stylesheet">
+
+<!-- ★ Google AdSense: 取得したパブリッシャーIDに差し替えてください -->
+<!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script> -->
+
+<style>
+  :root {
+    --ink: #1a1612;
+    --ink-mid: #4a4540;
+    --ink-light: #9a9590;
+    --paper: #f5f0e8;
+    --paper-dark: #ede8dc;
+    --paper-darker: #ddd8cc;
+    --red: #c0392b;
+    --green: #1a6b4a;
+    --gold: #b8860b;
+    --blue-dark: #1a3a5c;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Serif JP', serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(0,0,0,0.03) 27px, rgba(0,0,0,0.03) 28px);
+  }
+
+  /* ── Header ── */
+  header {
+    border-bottom: 2px solid var(--ink);
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    background: var(--paper);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .logo {
+    font-family: 'Zen Old Mincho', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: var(--ink);
+  }
+  .logo span { color: var(--red); }
+  .tagline { font-size: 0.75rem; color: var(--ink-light); letter-spacing: 0.1em; }
+
+  /* ── Layout ── */
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  /* ── Ad slots ── */
+  .ad-banner {
+    background: var(--paper-dark);
+    border: 1px dashed var(--ink-light);
+    border-radius: 4px;
+    text-align: center;
+    color: var(--ink-light);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 90px;
+  }
+  .ad-side {
+    background: var(--paper-dark);
+    border: 1px dashed var(--ink-light);
+    border-radius: 4px;
+    text-align: center;
+    color: var(--ink-light);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 250px;
+    min-width: 160px;
+  }
+
+  /* ── Date bar ── */
+  .date-bar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--paper-darker);
+  }
+  .date-text {
+    font-size: 0.8rem;
+    color: var(--ink-mid);
+    letter-spacing: 0.08em;
+  }
+  .update-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* ── Market ticker strip ── */
+  .ticker-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 1.75rem;
+  }
+  @media (max-width: 600px) { .ticker-strip { grid-template-columns: repeat(2, 1fr); } }
+  .ticker-card {
+    background: var(--paper-dark);
+    border: 1px solid var(--paper-darker);
+    border-radius: 6px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .ticker-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--ink-light);
+    transition: background 0.15s;
+  }
+  .ticker-card.up::before { background: var(--green); }
+  .ticker-card.down::before { background: var(--red); }
+  .ticker-card.selected { border-color: var(--ink); box-shadow: 2px 2px 0 var(--ink); }
+  .ticker-name { font-size: 0.7rem; letter-spacing: 0.08em; color: var(--ink-mid); margin-bottom: 4px; }
+  .ticker-price { font-size: 1.05rem; font-weight: 700; color: var(--ink); }
+  .ticker-change { font-size: 0.8rem; margin-top: 2px; }
+  .ticker-change.up { color: var(--green); }
+  .ticker-change.down { color: var(--red); }
+  .ticker-change.flat { color: var(--ink-light); }
+  .ticker-loading { color: var(--ink-light); font-size: 0.75rem; }
+
+  /* ── Content area ── */
+  .content-row {
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-start;
+  }
+  .content-main { flex: 1; min-width: 0; }
+
+  /* ── Proverb card ── */
+  .proverb-section {
+    margin-bottom: 2rem;
+  }
+  .condition-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    padding: 4px 10px;
+    border-radius: 2px;
+    margin-bottom: 1rem;
+    font-weight: 700;
+  }
+  .cond-bull { background: #d4edda; color: var(--green); }
+  .cond-bear { background: #f8d7da; color: var(--red); }
+  .cond-range { background: #fff3cd; color: var(--gold); }
+  .cond-volatile { background: #e2d9f3; color: #6f42c1; }
+
+  .proverb-box {
+    background: white;
+    border: 1px solid var(--paper-darker);
+    border-left: 4px solid var(--ink);
+    border-radius: 2px;
+    padding: 1.75rem 2rem;
+    margin-bottom: 1rem;
+    position: relative;
+  }
+  .proverb-box.bull { border-left-color: var(--green); }
+  .proverb-box.bear { border-left-color: var(--red); }
+  .proverb-box.range { border-left-color: var(--gold); }
+  .proverb-box.volatile { border-left-color: #6f42c1; }
+
+  .kakujiku-mark {
+    position: absolute;
+    top: 1rem; right: 1.25rem;
+    font-size: 1.4rem;
+    opacity: 0.08;
+    font-family: 'Zen Old Mincho', serif;
+    user-select: none;
+  }
+  .proverb-text {
+    font-family: 'Zen Old Mincho', serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.7;
+    color: var(--ink);
+    margin-bottom: 1rem;
+  }
+  .proverb-text::before { content: '「'; }
+  .proverb-text::after  { content: '」'; }
+  .proverb-meaning {
+    font-size: 0.88rem;
+    line-height: 1.8;
+    color: var(--ink-mid);
+    border-top: 1px solid var(--paper-darker);
+    padding-top: 0.875rem;
+  }
+  .proverb-meaning strong { color: var(--ink); font-weight: 700; }
+
+  /* ── Actions ── */
+  .action-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+  .btn {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.82rem;
+    letter-spacing: 0.06em;
+    padding: 9px 18px;
+    border-radius: 3px;
+    cursor: pointer;
+    border: 1px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    transition: all 0.12s;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+  .btn-primary { background: var(--ink); color: var(--paper); }
+  .btn-primary:hover { background: var(--ink-mid); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ── History ── */
+  .history-section h2 {
+    font-family: 'Zen Old Mincho', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.15em;
+    color: var(--ink-mid);
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--paper-darker);
+  }
+  .history-list { display: flex; flex-direction: column; gap: 8px; }
+  .history-item {
+    background: var(--paper-dark);
+    border-radius: 3px;
+    padding: 10px 14px;
+    font-size: 0.8rem;
+    color: var(--ink-mid);
+    cursor: pointer;
+    transition: background 0.1s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .history-item:hover { background: var(--paper-darker); }
+  .history-item .h-text { flex: 1; line-height: 1.4; }
+  .history-item .h-mkt { font-size: 0.7rem; opacity: 0.6; white-space: nowrap; }
+
+  /* ── Loading ── */
+  .loading-state {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 2rem;
+    color: var(--ink-light);
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+  }
+  .loader {
+    width: 20px; height: 20px;
+    border: 2px solid var(--paper-darker);
+    border-top-color: var(--ink);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Disclaimer ── */
+  .disclaimer {
+    margin-top: 3rem;
+    padding: 1rem 1.25rem;
+    background: var(--paper-dark);
+    border-radius: 4px;
+    font-size: 0.72rem;
+    color: var(--ink-light);
+    line-height: 1.7;
+    letter-spacing: 0.02em;
+  }
+
+  footer {
+    text-align: center;
+    padding: 2rem;
+    font-size: 0.72rem;
+    color: var(--ink-light);
+    letter-spacing: 0.08em;
+    border-top: 1px solid var(--paper-darker);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">相場<span>格言</span></div>
+  <div class="tagline">今日の相場にあった格言を</div>
+</header>
+
+<main>
+
+  <!-- 広告バナー（上部） -->
+  <div class="ad-banner">
+    <!-- Google AdSense 取得後にここを置き換えてください -->
+    <!-- <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXX" data-ad-slot="XXXX" data-ad-format="auto" data-full-width-responsive="true"></ins> -->
+    広告スペース（728×90）— AdSense設定後に有効化
+  </div>
+
+  <!-- 日付・更新状態 -->
+  <div class="date-bar">
+    <div class="update-dot" id="dot"></div>
+    <span class="date-text" id="date-label">読み込み中...</span>
+  </div>
+
+  <!-- 相場ティッカー -->
+  <div class="ticker-strip" id="ticker-strip">
+    <div class="ticker-card selected" data-key="nikkei" onclick="selectMarket(this)">
+      <div class="ticker-name">日経平均</div>
+      <div class="ticker-price ticker-loading" id="p-nikkei">—</div>
+      <div class="ticker-change" id="c-nikkei">取得中...</div>
+    </div>
+    <div class="ticker-card" data-key="topix" onclick="selectMarket(this)">
+      <div class="ticker-name">TOPIX</div>
+      <div class="ticker-price ticker-loading" id="p-topix">—</div>
+      <div class="ticker-change" id="c-topix">取得中...</div>
+    </div>
+    <div class="ticker-card" data-key="sp500" onclick="selectMarket(this)">
+      <div class="ticker-name">S&amp;P 500</div>
+      <div class="ticker-price ticker-loading" id="p-sp500">—</div>
+      <div class="ticker-change" id="c-sp500">取得中...</div>
+    </div>
+    <div class="ticker-card" data-key="nasdaq" onclick="selectMarket(this)">
+      <div class="ticker-name">NASDAQ</div>
+      <div class="ticker-price ticker-loading" id="p-nasdaq">—</div>
+      <div class="ticker-change" id="c-nasdaq">取得中...</div>
+    </div>
+  </div>
+
+  <div class="content-row">
+    <div class="content-main">
+
+      <!-- 格言表示エリア -->
+      <div class="proverb-section" id="proverb-section">
+        <div class="loading-state">
+          <div class="loader"></div>
+          AIが相場を分析して格言を選んでいます...
+        </div>
+      </div>
+
+      <!-- アクション -->
+      <div class="action-row" id="action-row" style="display:none;">
+        <button class="btn btn-primary" id="btn-refresh" onclick="refreshProverb()">別の格言を見る</button>
+        <button class="btn" id="btn-share" onclick="shareProverb()">📋 コピーして共有</button>
+      </div>
+
+      <!-- 中間広告 -->
+      <div class="ad-banner" style="margin-bottom:1.5rem; min-height:60px;">
+        <!-- <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXX" data-ad-slot="XXXX" data-ad-format="auto"></ins> -->
+        広告スペース（レスポンシブ）
+      </div>
+
+      <!-- 格言履歴 -->
+      <div class="history-section" id="history-section" style="display:none;">
+        <h2>今日のセッション履歴</h2>
+        <div class="history-list" id="history-list"></div>
+      </div>
+
+      <!-- 免責事項 -->
+      <div class="disclaimer">
+        ⚠️ 本サービスは情報提供のみを目的としており、投資助言・推奨を行うものではありません。
+        相場格言はあくまで参考情報です。投資判断はご自身の責任において行ってください。
+        表示される相場データはAIによる推定値を含む場合があり、実際の数値と異なる場合があります。
+      </div>
+    </div>
+
+    <!-- サイドバー広告 -->
+    <div class="ad-side" style="display:none;" id="side-ad">
+      <!-- <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXX" data-ad-slot="XXXX" data-ad-format="auto"></ins> -->
+      広告スペース<br>（160×600）
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  © 2026 相場格言 — 投資は自己責任で
+</footer>
+
+<script>
+// ======================================================
+// ★ ここにAnthropicのAPIキーを入れてください
+// ★ 本番では必ずバックエンド経由にしてください（後述）
+// ======================================================
+
+
+// ── 格言データベース ──
+const PROVERBS = {
+  bull: [
+    { text: "強気相場は悲観の中に生まれ、懐疑の中に育ち、楽観の中で成熟し、幸福感の中で消えていく", meaning: "上昇局面が続いています。しかしこの格言が教えるのは、誰もが強気になった時こそ天井が近いということ。<strong>利益確定の水準を今のうちに決めておく</strong>ことが賢明です。" },
+    { text: "もうはまだなり、まだはもうなり", meaning: "「もう天井だろう」と思っても相場はさらに上昇することがある。今の強気局面でも、<strong>焦らず流れを見極める</strong>ことが大切です。" },
+    { text: "相場は相場に聞け", meaning: "自分の思惑より今の上昇トレンドという<strong>相場そのものの声</strong>に従うことが大切です。チャートと出来高を素直に読みましょう。" },
+    { text: "利食い千人力", meaning: "含み益が出ている今こそ、<strong>適切な利益確定</strong>を検討する好機です。欲張らず、一部利確という選択肢も常に持ちましょう。" },
+    { text: "相場の天井は弱気が作り、底値は強気が作る", meaning: "全員が弱気だった底値から上昇してきた相場。今は強気一色になっていないか？<strong>逆張りの目線</strong>も忘れずに持ちましょう。" }
+  ],
+  bear: [
+    { text: "見切り千両、損切り万両", meaning: "下落局面では含み損を抱えたままにするより<strong>早めの損切りが財産を守る</strong>知恵です。損切りは敗北ではなく、次の機会への準備です。" },
+    { text: "落ちてくるナイフは掴むな", meaning: "下落中の株に飛びつくのは危険。<strong>底値を確認してから買いに向かう</strong>のが賢明です。焦りは最大の敵です。" },
+    { text: "休むも相場", meaning: "無理にポジションを持つより、<strong>嵐が過ぎるのを待つ</strong>ことも立派な投資判断。現金保有もポジションのひとつです。" },
+    { text: "人の行く裏に道あり花の山", meaning: "皆が売っている今こそ、<strong>逆張りの仕込み場が訪れる予兆</strong>かもしれない。ただし確認なき買いは禁物。底打ちのサインを待ちましょう。" },
+    { text: "下手な考え休むに似たり", meaning: "下落相場で焦って売買を繰り返すより、<strong>じっくり状況を観察</strong>する方が賢明なことが多い。静観も戦略です。" }
+  ],
+  range: [
+    { text: "閑散に売りなし", meaning: "様子見・横ばいの相場では<strong>無理に売買を仕掛ける必要はありません</strong>。次のトレンドが明確になるまで、エネルギーを温存しましょう。" },
+    { text: "相場に王道なし", meaning: "横ばい相場では特効薬はなく、<strong>地道なデータ分析と冷静な判断</strong>が鍵となります。原則に忠実に動きましょう。" },
+    { text: "卵は一つのカゴに盛るな", meaning: "方向感がない今こそ、<strong>分散投資でリスクを管理する</strong>ことが長期の安定につながります。集中投資は次のトレンドが見えてから。" },
+    { text: "相場の格言は正しいが、常に正しいわけではない", meaning: "レンジ相場では過去のパターンが通じないことも。<strong>固定観念を捨て柔軟に</strong>対応することが求められます。" }
+  ],
+  volatile: [
+    { text: "頭と尻尾はくれてやれ", meaning: "急変動する相場で天底を狙うのは危険。<strong>中間の確実な利益を取る</strong>ことに集中しましょう。完璧なタイミングより、確実な実行が大切。" },
+    { text: "買いたい弱気、売りたい強気", meaning: "激しく動く相場では感情に流されやすくなります。<strong>強い上昇で売りたくなる衝動・急落で買いたくなる衝動</strong>を冷静に見極めて。" },
+    { text: "山高ければ谷深し", meaning: "急騰した相場はその分大きな調整が訪れることも。<strong>ボラティリティが高い今は慎重さが肝要</strong>です。ポジションを小さくすることも戦略。" },
+    { text: "相場は生き物なり", meaning: "予測不能な値動きが続いています。<strong>状況に柔軟に対応し、固執しない</strong>ことが生き残りの条件。ルールと規律を守りましょう。" }
+  ]
+};
+
+const MARKET_NAMES = { nikkei:'日経平均', topix:'TOPIX', sp500:'S&P 500', nasdaq:'NASDAQ' };
+const CONDITION_LABELS = {
+  bull:     { text:'上昇局面', cls:'cond-bull',     icon:'↑' },
+  bear:     { text:'下落局面', cls:'cond-bear',     icon:'↓' },
+  range:    { text:'横ばい局面', cls:'cond-range',  icon:'→' },
+  volatile: { text:'急変動中',  cls:'cond-volatile',icon:'⚡' }
+};
+
+let selectedMarket = 'nikkei';
+let marketData = {};
+let sessionHistory = [];
+let currentCondition = null;
+
+// ── 日付表示 ──
+function updateDateLabel() {
+  const now = new Date();
+  const d = `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日`;
+  const t = `${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
+  document.getElementById('date-label').textContent = `${d} ${t} 更新`;
+}
+
+// ── 相場分類 ──
+function classifyMarket(chg) {
+  if (Math.abs(chg) > 1.8) return 'volatile';
+  if (chg > 0.4)  return 'bull';
+  if (chg < -0.4) return 'bear';
+  return 'range';
+}
+
+// ── 市場選択 ──
+function selectMarket(el) {
+  document.querySelectorAll('.ticker-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedMarket = el.dataset.key;
+  showProverb();
+}
+
+// ── 格言表示 ──
+function showProverb() {
+  const d = marketData[selectedMarket];
+  if (!d || d.change === null) return;
+
+  const condition = classifyMarket(d.change);
+  currentCondition = condition;
+  const pool = PROVERBS[condition];
+  const proverb = pool[Math.floor(Math.random() * pool.length)];
+  const lbl = CONDITION_LABELS[condition];
+  const mkt = MARKET_NAMES[selectedMarket];
+  const sign = d.change >= 0 ? '+' : '';
+
+  document.getElementById('proverb-section').innerHTML = `
+    <div class="condition-label ${lbl.cls}">${lbl.icon} ${mkt} ${sign}${d.change.toFixed(2)}% — ${lbl.text}</div>
+    <div class="proverb-box ${condition}">
+      <div class="kakujiku-mark">格言</div>
+      <div class="proverb-text">${proverb.text}</div>
+      <div class="proverb-meaning">${proverb.meaning}</div>
+    </div>`;
+
+  document.getElementById('action-row').style.display = 'flex';
+
+  // 履歴に追加
+  sessionHistory.unshift({ text: proverb.text, mkt, condition, time: new Date() });
+  if (sessionHistory.length > 8) sessionHistory.pop();
+  renderHistory();
+
+  // サイド広告表示（デスクトップのみ）
+  if (window.innerWidth > 760) {
+    document.getElementById('side-ad').style.display = 'flex';
+  }
+}
+
+// ── 履歴表示 ──
+function renderHistory() {
+  if (sessionHistory.length < 2) return;
+  const sec = document.getElementById('history-section');
+  const list = document.getElementById('history-list');
+  sec.style.display = 'block';
+  list.innerHTML = sessionHistory.slice(1).map((h, i) => {
+    const t = `${h.time.getHours()}:${String(h.time.getMinutes()).padStart(2,'0')}`;
+    const lbl = CONDITION_LABELS[h.condition];
+    return `<div class="history-item">
+      <span class="h-text">${h.text.length > 30 ? h.text.slice(0,30)+'…' : h.text}</span>
+      <span class="h-mkt">${lbl.icon} ${h.mkt} ${t}</span>
+    </div>`;
+  }).join('');
+}
+
+// ── 別の格言 ──
+function refreshProverb() {
+  showProverb();
+}
+
+// ── 共有 ──
+function shareProverb() {
+  const box = document.querySelector('.proverb-text');
+  if (!box) return;
+  const text = `【相場格言】\n「${box.textContent}」\n\n今日の${MARKET_NAMES[selectedMarket]}の状況より\nhttps://your-domain.com`;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('btn-share');
+    btn.textContent = '✅ コピーしました';
+    setTimeout(() => btn.textContent = '📋 コピーして共有', 2000);
+  });
+}
+
+// ── 相場データ取得（AIによる推定） ──
+async function fetchMarketData() {
+  updateDateLabel();
+
+  // フォールバックデータ（API失敗時）
+  const fallback = {
+    nikkei: { price: 38420, change: 0.72 },
+    topix:  { price: 2731,  change: 0.55 },
+    sp500:  { price: 5487,  change: -0.28 },
+    nasdaq: { price: 17842, change: 2.10 }
+  };
+
+  try {
+    const res = await fetch('/.netlify/functions/analyze', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'anthropic-version': '2023-06-01'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 200,
+        messages: [{
+          role: 'user',
+          content: `今日の株式市場の前日比変化率（%）を推定してください。日経平均、TOPIX、S&P500、NASDAQの4つについて、あなたの知識の範囲で構いません。必ず以下のJSON形式のみで返答してください（説明不要）：{"nikkei":数値,"topix":数値,"sp500":数値,"nasdaq":数値}`
+        }]
+      })
+    });
+    const data = await res.json();
+    const text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+    const clean = text.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(clean);
+    Object.keys(parsed).forEach(k => {
+      if (fallback[k]) fallback[k].change = parsed[k];
+    });
+  } catch(e) {
+    console.warn('API取得失敗、フォールバックデータ使用:', e.message);
+  }
+
+  marketData = fallback;
+
+  // ティッカー更新
+  Object.keys(marketData).forEach(key => {
+    const d = marketData[key];
+    const chg = d.change;
+    const priceEl = document.getElementById('p-' + key);
+    const chgEl   = document.getElementById('c-' + key);
+    const card    = document.querySelector(`[data-key="${key}"]`);
+
+    priceEl.textContent = d.price.toLocaleString();
+    priceEl.classList.remove('ticker-loading');
+    const sign = chg >= 0 ? '+' : '';
+    chgEl.textContent = `${sign}${chg.toFixed(2)}%`;
+    chgEl.className = 'ticker-change ' + (chg > 0.1 ? 'up' : chg < -0.1 ? 'down' : 'flat');
+    card.classList.toggle('up',   chg > 0.1);
+    card.classList.toggle('down', chg < -0.1);
+  });
+
+  showProverb();
+}
+
+fetchMarketData();
+</script>
+
+</body>
+</html>
