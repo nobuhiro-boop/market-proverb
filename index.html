@@ -418,7 +418,7 @@
 // ★ ここにAnthropicのAPIキーを入れてください
 // ★ 本番では必ずバックエンド経由にしてください（後述）
 // ======================================================
-const ANTHROPIC_API_KEY = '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';
+// APIキーはNetlify Functionsで管理（index.htmlには不要）
 
 // ── 格言データベース ──
 const PROVERBS = {
@@ -567,13 +567,10 @@ async function fetchMarketData() {
   };
 
   try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
+    const res = await fetch('/.netlify/functions/analyze', {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': ANTHROPIC_API_KEY,
-        'anthropic-version': '2023-06-01',
-        'anthropic-dangerous-direct-browser-access': 'true'
+        'Content-Type': 'application/json'
       },
       body: JSON.stringify({
         model: 'claude-sonnet-4-20250514',
