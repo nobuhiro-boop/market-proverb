@@ -418,7 +418,7 @@
 // ★ ここにAnthropicのAPIキーを入れてください
 // ★ 本番では必ずバックエンド経由にしてください（後述）
 // ======================================================
-// APIキーはNetlify Functionsで管理（index.htmlには不要）
+
 
 // ── 格言データベース ──
 const PROVERBS = {
@@ -570,7 +570,8 @@ async function fetchMarketData() {
     const res = await fetch('/.netlify/functions/analyze', {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        'anthropic-version': '2023-06-01'
       },
       body: JSON.stringify({
         model: 'claude-sonnet-4-20250514',
@@ -616,6 +617,10 @@ async function fetchMarketData() {
 
 fetchMarketData();
 </script>
+
+</body>
+</html>
+
 
 </body>
 </html>
