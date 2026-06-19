@@ -573,10 +573,26 @@ function updateTickers(data) {
   });
 }
 
+async function fetchYahooQuote(symbol) {
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=2d&cors=true`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('fetch failed');
+  const data = await res.json();
+  const meta = data?.chart?.result?.[0]?.meta;
+  if (!meta) throw new Error('no meta');
+  const price = meta.regularMarketPrice;
+  const prev  = meta.chartPreviousClose || meta.regularMarketPreviousClose;
+  if (!price || !prev) throw new Error('no price');
+  return {
+    price:  Math.round(price * 100) / 100,
+    change: Math.round((price - prev) / prev * 10000) / 100
+  };
+}
+
 async function fetchMarketData() {
   updateDateLabel();
 
-  // まず即座にフォールバックで表示（待たせない）
+  // まず固定値で即表示
   marketData = {
     nikkei: { price: 38420, change: 0.72 },
     topix:  { price: 2731,  change: 0.55 },
@@ -586,22 +602,28 @@ async function fetchMarketData() {
   updateTickers(marketData);
   showProverb();
 
-  // 裏でYahoo Finance APIからリアルタイムデータを取得
-  try {
-    const res = await fetch('/.netlify/functions/analyze', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type: 'market_data' })
-    });
-    const json = await res.json();
-    if (json.data) {
-      marketData = json.data;
-      updateTickers(marketData);
-      showProverb();
-      updateDateLabel();
+  // Yahoo Financeからリアルタイム株価を取得
+  const symbols = { nikkei: '^N225', topix: '1306.T', sp500: '^GSPC', nasdaq: '^IXIC' };
+  const results = await Promise.allSettled([
+    fetchYahooQuote(symbols.nikkei),
+    fetchYahooQuote(symbols.topix),
+    fetchYahooQuote(symbols.sp500),
+    fetchYahooQuote(symbols.nasdaq)
+  ]);
+
+  const keys = ['nikkei', 'topix', 'sp500', 'nasdaq'];
+  let updated = false;
+  results.forEach((r, i) => {
+    if (r.status === 'fulfilled') {
+      marketData[keys[i]] = r.value;
+      updated = true;
     }
-  } catch(e) {
-    console.warn('株価取得失敗、フォールバックデータ使用:', e.message);
+  });
+
+  if (updated) {
+    updateTickers(marketData);
+    showProverb();
+    updateDateLabel();
   }
 }
 
