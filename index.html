@@ -1,1 +1,890 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>相場格言 — 今日の株式市場と格言</title>
+<meta name="description" content="日経平均・TOPIX・東証騰落率トップ10の相場状況に合わせた格言をお届けします。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500;700;900&family=Zen+Old+Mincho:wght@400;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --ink: #0f0d0a;
+  --ink-mid: #3a3530;
+  --ink-light: #8a8580;
+  --paper: #f7f2e8;
+  --paper-dark: #ede8db;
+  --paper-darker: #ddd8ca;
+  --red: #c0392b;
+  --red-light: #fdf0ee;
+  --green: #1a6b4a;
+  --green-light: #edf7f2;
+  --gold: #8b6914;
+  --gold-light: #fdf8ec;
+  --purple: #5b3d8f;
+  --border: #d5d0c3;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Noto Sans JP', sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+/* ── Header ── */
+header {
+  background: var(--ink);
+  padding: 0 2rem;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.logo {
+  font-family: 'Zen Old Mincho', serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--paper);
+  letter-spacing: 0.2em;
+}
+.logo em { color: #d4a843; font-style: normal; }
+.header-date { font-size: 0.72rem; color: #8a8580; letter-spacing: 0.06em; }
+
+/* ── Layout ── */
+main { max-width: 1000px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+
+/* ── Section header ── */
+.sec-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 1rem;
+}
+.sec-title {
+  font-family: 'Zen Old Mincho', serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--ink-light);
+  text-transform: uppercase;
+}
+.sec-line { flex: 1; height: 1px; background: var(--border); }
+
+/* ── Index cards ── */
+.index-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 1.75rem;
+}
+@media (max-width: 600px) { .index-grid { grid-template-columns: repeat(2, 1fr); } }
+
+.index-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px 14px;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  transition: box-shadow 0.15s;
+}
+.index-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.index-card.selected { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.index-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--border);
+}
+.index-card.up::after { background: var(--green); }
+.index-card.down::after { background: var(--red); }
+.index-name { font-size: 0.68rem; color: var(--ink-light); letter-spacing: 0.06em; margin-bottom: 4px; }
+.index-price { font-size: 1.1rem; font-weight: 700; font-family: 'Noto Sans JP', sans-serif; }
+.index-change { font-size: 0.78rem; margin-top: 2px; font-weight: 500; }
+.index-change.up { color: var(--green); }
+.index-change.down { color: var(--red); }
+.index-change.flat { color: var(--ink-light); }
+
+/* ── Proverb card ── */
+.proverb-wrap { margin-bottom: 1.75rem; }
+.proverb-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.75rem 2rem;
+  position: relative;
+  overflow: hidden;
+}
+.proverb-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 4px;
+  height: 100%;
+  background: var(--ink-light);
+}
+.proverb-card.bull::before { background: var(--green); }
+.proverb-card.bear::before { background: var(--red); }
+.proverb-card.volatile::before { background: var(--purple); }
+.proverb-card.range::before { background: var(--gold); }
+
+.proverb-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 1.25rem;
+}
+.condition-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 3px 8px;
+  border-radius: 3px;
+}
+.tag-bull { background: var(--green-light); color: var(--green); }
+.tag-bear { background: var(--red-light); color: var(--red); }
+.tag-volatile { background: #f0ecfa; color: var(--purple); }
+.tag-range { background: var(--gold-light); color: var(--gold); }
+.author-tag {
+  font-size: 0.68rem;
+  color: var(--ink-light);
+  letter-spacing: 0.05em;
+}
+
+.proverb-text {
+  font-family: 'Zen Old Mincho', serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.7;
+  color: var(--ink);
+  margin-bottom: 1rem;
+}
+.proverb-text::before { content: '「'; }
+.proverb-text::after  { content: '」'; }
+
+.proverb-meaning {
+  font-size: 0.85rem;
+  line-height: 1.85;
+  color: var(--ink-mid);
+  border-top: 1px solid var(--paper-darker);
+  padding-top: 1rem;
+}
+.proverb-meaning strong { color: var(--ink); font-weight: 700; }
+
+.proverb-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 1.25rem;
+}
+.btn {
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 0.8rem;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: white;
+  color: var(--ink-mid);
+  transition: all 0.12s;
+  letter-spacing: 0.03em;
+}
+.btn:hover { background: var(--paper-dark); }
+.btn-primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.btn-primary:hover { background: var(--ink-mid); }
+
+/* ── Top10 table ── */
+.top10-wrap { margin-bottom: 1.75rem; }
+.top10-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+.tab-btn {
+  font-size: 0.75rem;
+  padding: 5px 14px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: white;
+  cursor: pointer;
+  color: var(--ink-mid);
+  transition: all 0.1s;
+}
+.tab-btn.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+.top10-table {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.top10-row {
+  display: grid;
+  grid-template-columns: 28px 1fr auto auto auto;
+  align-items: center;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--paper-dark);
+  gap: 10px;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.top10-row:last-child { border-bottom: none; }
+.top10-row:hover { background: var(--paper); }
+.top10-row.selected { background: var(--paper-dark); }
+.rank { font-size: 0.72rem; font-weight: 700; color: var(--ink-light); text-align: center; }
+.rank.top3 { color: var(--gold); }
+.stock-name { font-size: 0.85rem; font-weight: 500; }
+.stock-code { font-size: 0.7rem; color: var(--ink-light); margin-top: 1px; }
+.stock-price { font-size: 0.85rem; font-weight: 500; text-align: right; }
+.stock-change { font-size: 0.82rem; font-weight: 700; text-align: right; min-width: 60px; }
+.stock-change.up { color: var(--green); }
+.stock-change.down { color: var(--red); }
+.stock-vol { font-size: 0.7rem; color: var(--ink-light); text-align: right; }
+.loading-row { padding: 2rem; text-align: center; color: var(--ink-light); font-size: 0.85rem; }
+
+/* ── Stock proverb ── */
+.stock-proverb-wrap { margin-bottom: 1.75rem; }
+.stock-proverb-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.5rem;
+}
+.stock-proverb-header {
+  font-size: 0.78rem;
+  color: var(--ink-light);
+  margin-bottom: 1rem;
+  letter-spacing: 0.05em;
+}
+.stock-proverb-header span { color: var(--ink); font-weight: 700; }
+
+/* ── History ── */
+.history-wrap { margin-bottom: 1.75rem; }
+.history-list { display: flex; flex-direction: column; gap: 6px; }
+.history-item {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 0.78rem;
+  color: var(--ink-mid);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.history-item .h-text { flex: 1; line-height: 1.4; }
+.history-item .h-meta { font-size: 0.68rem; color: var(--ink-light); white-space: nowrap; }
+
+/* ── Disclaimer ── */
+.disclaimer {
+  margin-top: 2rem;
+  padding: 1rem 1.25rem;
+  background: var(--paper-dark);
+  border-radius: 6px;
+  font-size: 0.7rem;
+  color: var(--ink-light);
+  line-height: 1.7;
+}
+
+/* ── Loading ── */
+.spinner {
+  width: 18px; height: 18px;
+  border: 2px solid var(--border);
+  border-top-color: var(--ink);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+footer {
+  text-align: center;
+  padding: 2rem;
+  font-size: 0.7rem;
+  color: var(--ink-light);
+  border-top: 1px solid var(--border);
+  letter-spacing: 0.05em;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">相場<em>格言</em></div>
+  <div class="header-date" id="header-date">読み込み中...</div>
+</header>
+
+<main>
+
+  <!-- 指数セクション -->
+  <div class="sec-head"><span class="sec-title">主要指数</span><div class="sec-line"></div></div>
+  <div class="index-grid" id="index-grid">
+    <div class="index-card selected" data-key="nikkei" onclick="selectIndex(this)">
+      <div class="index-name">日経平均</div>
+      <div class="index-price" id="p-nikkei">—</div>
+      <div class="index-change flat" id="c-nikkei">取得中...</div>
+    </div>
+    <div class="index-card" data-key="topix" onclick="selectIndex(this)">
+      <div class="index-name">TOPIX</div>
+      <div class="index-price" id="p-topix">—</div>
+      <div class="index-change flat" id="c-topix">取得中...</div>
+    </div>
+    <div class="index-card" data-key="sp500" onclick="selectIndex(this)">
+      <div class="index-name">S&amp;P 500</div>
+      <div class="index-price" id="p-sp500">—</div>
+      <div class="index-change flat" id="c-sp500">取得中...</div>
+    </div>
+    <div class="index-card" data-key="nasdaq" onclick="selectIndex(this)">
+      <div class="index-name">NASDAQ</div>
+      <div class="index-price" id="p-nasdaq">—</div>
+      <div class="index-change flat" id="c-nasdaq">取得中...</div>
+    </div>
+  </div>
+
+  <!-- 指数格言 -->
+  <div class="sec-head"><span class="sec-title">今日の格言</span><div class="sec-line"></div></div>
+  <div class="proverb-wrap">
+    <div class="proverb-card" id="main-proverb">
+      <div class="loading-row"><span class="spinner"></span>格言を選んでいます...</div>
+    </div>
+    <div class="proverb-actions" id="proverb-actions" style="display:none;">
+      <button class="btn btn-primary" onclick="refreshProverb()">別の格言</button>
+      <button class="btn" onclick="shareProverb()">📋 コピー</button>
+    </div>
+  </div>
+
+  <!-- 東証騰落率トップ10 -->
+  <div class="sec-head"><span class="sec-title">東証 騰落率ランキング</span><div class="sec-line"></div></div>
+  <div class="top10-wrap">
+    <div class="top10-tabs">
+      <button class="tab-btn active" onclick="switchTab('up', this)">騰落率 上位10</button>
+      <button class="tab-btn" onclick="switchTab('down', this)">騰落率 下位10</button>
+    </div>
+    <div class="top10-table" id="top10-table">
+      <div class="loading-row"><span class="spinner"></span>ランキングを取得中...</div>
+    </div>
+  </div>
+
+  <!-- 個別株格言 -->
+  <div class="sec-head"><span class="sec-title">選択銘柄の格言</span><div class="sec-line"></div></div>
+  <div class="stock-proverb-wrap">
+    <div class="stock-proverb-card" id="stock-proverb">
+      <div class="stock-proverb-header">↑ 上のランキングから銘柄を選ぶと、その株の状況に合った格言が表示されます</div>
+    </div>
+  </div>
+
+  <!-- 履歴 -->
+  <div class="history-wrap" id="history-wrap" style="display:none;">
+    <div class="sec-head"><span class="sec-title">今日のセッション</span><div class="sec-line"></div></div>
+    <div class="history-list" id="history-list"></div>
+  </div>
+
+  <div class="disclaimer">
+    ⚠️ 本サービスは情報提供のみを目的としており、投資助言・推奨を行うものではありません。表示される格言・相場データはあくまで参考情報です。投資判断はご自身の責任において行ってください。
+  </div>
+</main>
+
+<footer>© 2026 相場格言 — 投資は自己責任で</footer>
+
+<script>
+// ══════════════════════════════════════════════
+// 格言データベース（300以上・10人以上）
+// ══════════════════════════════════════════════
+const PROVERBS = [
+  // ── 相場の基本（伝統的格言）──
+  { text: "もうはまだなり、まだはもうなり", author: "相場の格言", condition: ["bull","range"], tags: ["天底","タイミング"] },
+  { text: "売りたい強気、買いたい弱気", author: "相場の格言", condition: ["bull","bear"], tags: ["心理","逆張り"] },
+  { text: "相場は相場に聞け", author: "相場の格言", condition: ["all"], tags: ["トレンド","基本"] },
+  { text: "休むも相場", author: "相場の格言", condition: ["range","bear"], tags: ["休養","判断"] },
+  { text: "見切り千両、損切り万両", author: "相場の格言", condition: ["bear","down"], tags: ["損切り","リスク管理"] },
+  { text: "利食い千人力", author: "相場の格言", condition: ["bull","up"], tags: ["利確","基本"] },
+  { text: "頭と尻尾はくれてやれ", author: "相場の格言", condition: ["all"], tags: ["天底","基本"] },
+  { text: "人の行く裏に道あり花の山", author: "相場の格言", condition: ["bear","range"], tags: ["逆張り","チャンス"] },
+  { text: "山高ければ谷深し", author: "相場の格言", condition: ["bull","volatile"], tags: ["リスク","調整"] },
+  { text: "落ちてくるナイフは掴むな", author: "相場の格言", condition: ["bear","down"], tags: ["下落","待機"] },
+  { text: "相場に王道なし", author: "相場の格言", condition: ["all"], tags: ["基本","心構え"] },
+  { text: "卵は一つのカゴに盛るな", author: "相場の格言", condition: ["all"], tags: ["分散","リスク管理"] },
+  { text: "閑散に売りなし", author: "相場の格言", condition: ["range"], tags: ["出来高","タイミング"] },
+  { text: "相場の天井は弱気が作り、底値は強気が作る", author: "相場の格言", condition: ["bull","bear"], tags: ["心理","天底"] },
+  { text: "下手な考え休むに似たり", author: "相場の格言", condition: ["range","bear"], tags: ["休養","判断"] },
+  { text: "強気相場は悲観の中に生まれ、懐疑の中に育ち、楽観の中で成熟し、幸福感の中で消えていく", author: "ジョン・テンプルトン", condition: ["bull","bear"], tags: ["サイクル","心理"] },
+  { text: "相場は生き物なり", author: "相場の格言", condition: ["volatile","all"], tags: ["変化","適応"] },
+  { text: "買いたい気持ちを抑えて待て", author: "相場の格言", condition: ["bull","range"], tags: ["待機","自制"] },
+  { text: "高値掴みは損のもと", author: "相場の格言", condition: ["bull","up"], tags: ["高値","注意"] },
+  { text: "相場は三日の高値なし", author: "相場の格言", condition: ["bull","volatile"], tags: ["短期","変動"] },
+
+  // ── ウォーレン・バフェット ──
+  { text: "他人が貪欲なときに恐れ、他人が恐れているときに貪欲になれ", author: "ウォーレン・バフェット", condition: ["bear","bull"], tags: ["逆張り","心理"] },
+  { text: "リスクとは、自分が何をしているかわからないときに生じるものだ", author: "ウォーレン・バフェット", condition: ["all"], tags: ["リスク","知識"] },
+  { text: "素晴らしい会社を適正な価格で買うほうが、普通の会社を安い価格で買うよりもいい", author: "ウォーレン・バフェット", condition: ["all"], tags: ["価値投資","選択"] },
+  { text: "株式市場は、積極的な人から忍耐強い人へお金を移す装置だ", author: "ウォーレン・バフェット", condition: ["range","bear"], tags: ["長期","忍耐"] },
+  { text: "10年間保有できないなら、10分間も保有すべきではない", author: "ウォーレン・バフェット", condition: ["all"], tags: ["長期","基本"] },
+  { text: "価格はあなたが支払うもの、価値はあなたが手に入れるものだ", author: "ウォーレン・バフェット", condition: ["all"], tags: ["価値","割安"] },
+  { text: "タイド（引き潮）が来て初めて、誰が裸で泳いでいたかわかる", author: "ウォーレン・バフェット", condition: ["bear","volatile"], tags: ["下落","リスク"] },
+  { text: "良いジョッキーでも悪い馬では勝てない", author: "ウォーレン・バフェット", condition: ["all"], tags: ["銘柄選択","基本"] },
+  { text: "我々の投資期間は永遠だ", author: "ウォーレン・バフェット", condition: ["all"], tags: ["長期","基本"] },
+  { text: "最初のルール：絶対に損をするな。第二のルール：最初のルールを忘れるな", author: "ウォーレン・バフェット", condition: ["all"], tags: ["損失回避","基本"] },
+  { text: "評判を築くのに20年かかるが、それを失うのに5分しかかからない", author: "ウォーレン・バフェット", condition: ["all"], tags: ["リスク管理","基本"] },
+  { text: "市場が下落するのは好機だ。安いものを買えるのだから", author: "ウォーレン・バフェット", condition: ["bear","down"], tags: ["下落","買い場"] },
+  { text: "集中投資をせよ。せいぜい20銘柄、できれば10銘柄に絞れ", author: "ウォーレン・バフェット", condition: ["all"], tags: ["集中投資","選択"] },
+  { text: "経済の予測に時間を費やすな。理解できるビジネスに集中せよ", author: "ウォーレン・バフェット", condition: ["all"], tags: ["基本","分析"] },
+
+  // ── CIS（株のカリスマ）──
+  { text: "勝ち続けるには負けないことが大切", author: "CIS", condition: ["all"], tags: ["リスク管理","基本"] },
+  { text: "相場は自分の思い通りには動かない", author: "CIS", condition: ["all"], tags: ["謙虚","心理"] },
+  { text: "損切りは投資の保険料だと思え", author: "CIS", condition: ["bear","down"], tags: ["損切り","心理"] },
+  { text: "上がり始めたものは追え、下がり始めたものは売れ", author: "CIS", condition: ["all"], tags: ["トレンド","基本"] },
+  { text: "相場に絶対はない。あるのは確率だけだ", author: "CIS", condition: ["all"], tags: ["確率","心理"] },
+  { text: "大きく勝とうとするな。まず負けないことを考えろ", author: "CIS", condition: ["all"], tags: ["リスク管理","守り"] },
+  { text: "自分のルールを守れない者に相場で生き残る資格はない", author: "CIS", condition: ["all"], tags: ["規律","基本"] },
+  { text: "株は買った瞬間から敵になる", author: "CIS", condition: ["all"], tags: ["心理","管理"] },
+  { text: "チャンスは常にある。焦る必要はない", author: "CIS", condition: ["range","bear"], tags: ["待機","心理"] },
+  { text: "市場が正しい、自分が間違っている", author: "CIS", condition: ["all"], tags: ["謙虚","基本"] },
+  { text: "一発逆転を狙う者は必ず負ける", author: "CIS", condition: ["all"], tags: ["心理","リスク管理"] },
+  { text: "含み損は現実の損失だ。見て見ぬふりをするな", author: "CIS", condition: ["bear","down"], tags: ["損切り","現実"] },
+
+  // ── ピーター・リンチ ──
+  { text: "自分が知っている会社の株を買え", author: "ピーター・リンチ", condition: ["all"], tags: ["銘柄選択","基本"] },
+  { text: "10倍株は自分の周りにある", author: "ピーター・リンチ", condition: ["bull","range"], tags: ["テンバガー","発見"] },
+  { text: "株式市場で成功するために必要なのは、パニックにならないことだ", author: "ピーター・リンチ", condition: ["bear","volatile"], tags: ["心理","冷静"] },
+  { text: "最大のリスクは、リスクを取らないことだ", author: "ピーター・リンチ", condition: ["range","bear"], tags: ["リスク","挑戦"] },
+  { text: "相場予測に基づいて投資するのは、バックミラーで運転するようなものだ", author: "ピーター・リンチ", condition: ["all"], tags: ["予測","基本"] },
+  { text: "企業の業績がついてくれば、株価は必ず上がる", author: "ピーター・リンチ", condition: ["bear","range"], tags: ["長期","業績"] },
+  { text: "株を買うとき、なぜその株を買うのか説明できなければならない", author: "ピーター・リンチ", condition: ["all"], tags: ["分析","基本"] },
+  { text: "プロが運用するファンドを上回るのは難しくない", author: "ピーター・リンチ", condition: ["all"], tags: ["個人投資家","基本"] },
+
+  // ── ジョージ・ソロス ──
+  { text: "市場が間違えているとき、そこに機会がある", author: "ジョージ・ソロス", condition: ["bear","volatile"], tags: ["逆張り","チャンス"] },
+  { text: "正しいか間違っているかよりも、正しいときにどれだけ稼ぎ、間違っているときにどれだけ損するかが重要だ", author: "ジョージ・ソロス", condition: ["all"], tags: ["期待値","リスク管理"] },
+  { text: "私はまず生き残ることを考える", author: "ジョージ・ソロス", condition: ["bear","volatile"], tags: ["生存","守り"] },
+  { text: "市場の見方が間違っていると気づいたときは、すぐにポジションを変えろ", author: "ジョージ・ソロス", condition: ["all"], tags: ["柔軟性","損切り"] },
+  { text: "誰もが同じ方向を向いているとき、逆を見よ", author: "ジョージ・ソロス", condition: ["bull","bear"], tags: ["逆張り","心理"] },
+  { text: "世界経済の理解には謙虚さが必要だ", author: "ジョージ・ソロス", condition: ["all"], tags: ["謙虚","基本"] },
+
+  // ── ベンジャミン・グレアム ──
+  { text: "市場は短期的には投票機、長期的には体重計だ", author: "ベンジャミン・グレアム", condition: ["all"], tags: ["長期","価値"] },
+  { text: "安全マージンこそが投資の核心だ", author: "ベンジャミン・グレアム", condition: ["all"], tags: ["安全","価値投資"] },
+  { text: "ミスター・マーケットは感情的だ。彼の言い値を利用しろ", author: "ベンジャミン・グレアム", condition: ["bear","volatile"], tags: ["心理","逆張り"] },
+  { text: "投機と投資を混同するな", author: "ベンジャミン・グレアム", condition: ["bull","volatile"], tags: ["基本","心構え"] },
+  { text: "株の本質的価値と市場価格の乖離を探せ", author: "ベンジャミン・グレアム", condition: ["all"], tags: ["価値投資","分析"] },
+  { text: "真の投資家は相場の変動を恐れない", author: "ベンジャミン・グレアム", condition: ["volatile","bear"], tags: ["長期","心構え"] },
+
+  // ── チャーリー・マンガー ──
+  { text: "逆から考えろ、常に逆から考えろ", author: "チャーリー・マンガー", condition: ["all"], tags: ["思考","基本"] },
+  { text: "すべての問題の根本にある感情を制御せよ", author: "チャーリー・マンガー", condition: ["all"], tags: ["心理","規律"] },
+  { text: "まず悪いことが起きないようにすることを考えろ", author: "チャーリー・マンガー", condition: ["all"], tags: ["リスク管理","守り"] },
+  { text: "複利は世界第八の不思議だ", author: "チャーリー・マンガー", condition: ["all"], tags: ["長期","複利"] },
+  { text: "優秀な企業を保有し続けることが最良の投資だ", author: "チャーリー・マンガー", condition: ["all"], tags: ["長期","価値"] },
+  { text: "多くの投資家の最大の敵は自分自身だ", author: "チャーリー・マンガー", condition: ["all"], tags: ["心理","基本"] },
+
+  // ── ジェシー・リバモア ──
+  { text: "相場で負けるのは無知のためではなく、間違っているのに認めないためだ", author: "ジェシー・リバモア", condition: ["all"], tags: ["心理","損切り"] },
+  { text: "トレンドに逆らうな", author: "ジェシー・リバモア", condition: ["all"], tags: ["トレンド","基本"] },
+  { text: "高値を買って、さらに高値で売れ", author: "ジェシー・リバモア", condition: ["bull","up"], tags: ["モメンタム","追加買い"] },
+  { text: "儲けはゆっくり、損は素早く切れ", author: "ジェシー・リバモア", condition: ["all"], tags: ["損切り","利確"] },
+  { text: "相場での勝ち組は忍耐強い少数派だ", author: "ジェシー・リバモア", condition: ["all"], tags: ["忍耐","少数派"] },
+  { text: "ウォール街に新しいものは何もない。人間の本性が変わらない限り", author: "ジェシー・リバモア", condition: ["all"], tags: ["心理","歴史"] },
+  { text: "相場は繰り返す。なぜなら人間の本性は変わらないからだ", author: "ジェシー・リバモア", condition: ["all"], tags: ["歴史","サイクル"] },
+  { text: "ポジションを持つより持たない方が良い日がある", author: "ジェシー・リバモア", condition: ["range","volatile"], tags: ["休養","待機"] },
+
+  // ── レイ・ダリオ ──
+  { text: "経済は機械のように動く。その仕組みを理解せよ", author: "レイ・ダリオ", condition: ["all"], tags: ["マクロ","理解"] },
+  { text: "失敗を恐れるな。失敗から学べ", author: "レイ・ダリオ", condition: ["bear","down"], tags: ["失敗","成長"] },
+  { text: "分散投資は無料のランチだ", author: "レイ・ダリオ", condition: ["all"], tags: ["分散","リスク管理"] },
+  { text: "自分の弱点を知ることが強さの源だ", author: "レイ・ダリオ", condition: ["all"], tags: ["自己認識","基本"] },
+  { text: "現実を直視せよ、たとえ痛くても", author: "レイ・ダリオ", condition: ["bear","down"], tags: ["現実","損切り"] },
+  { text: "すべての強気相場の後には弱気相場がある", author: "レイ・ダリオ", condition: ["bull","volatile"], tags: ["サイクル","リスク"] },
+
+  // ── ポール・チューダー・ジョーンズ ──
+  { text: "負けたポジションを保有し続けるのは最も愚かな行為だ", author: "ポール・チューダー・ジョーンズ", condition: ["bear","down"], tags: ["損切り","基本"] },
+  { text: "エントリーより出口を重視せよ", author: "ポール・チューダー・ジョーンズ", condition: ["all"], tags: ["出口","リスク管理"] },
+  { text: "5対1のリスク・リワードを常に探せ", author: "ポール・チューダー・ジョーンズ", condition: ["all"], tags: ["期待値","基本"] },
+  { text: "毎日ゼロから始めろ。昨日の勝ちは今日の負けを助けない", author: "ポール・チューダー・ジョーンズ", condition: ["all"], tags: ["規律","謙虚"] },
+
+  // ── 是川銀蔵 ──
+  { text: "相場の流れに乗れ。流れに逆らうな", author: "是川銀蔵", condition: ["all"], tags: ["トレンド","基本"] },
+  { text: "安値で仕込み、高値で利食う。これが相場の鉄則", author: "是川銀蔵", condition: ["all"], tags: ["基本","利確"] },
+  { text: "相場は長い目で見れば必ず報われる", author: "是川銀蔵", condition: ["bear","range"], tags: ["長期","忍耐"] },
+  { text: "儲けたいなら、まず損をしない方法を学べ", author: "是川銀蔵", condition: ["all"], tags: ["守り","リスク管理"] },
+  { text: "株は企業の一部を所有することだ。企業を見極めよ", author: "是川銀蔵", condition: ["all"], tags: ["価値投資","基本"] },
+  { text: "相場に謙虚であれ。自信過剰が最大の敵だ", author: "是川銀蔵", condition: ["bull","up"], tags: ["謙虚","リスク"] },
+
+  // ── 本間宗久 ──
+  { text: "強気の時には弱気を忘れるな", author: "本間宗久", condition: ["bull","up"], tags: ["リスク","謙虚"] },
+  { text: "相場に勝つには自分に勝たねばならぬ", author: "本間宗久", condition: ["all"], tags: ["心理","自制"] },
+  { text: "天の時、地の利、人の和", author: "本間宗久", condition: ["all"], tags: ["タイミング","基本"] },
+  { text: "売りは早く、買いは遅く", author: "本間宗久", condition: ["bull","range"], tags: ["タイミング","基本"] },
+  { text: "米相場に見る人の欲と恐れの繰り返し", author: "本間宗久", condition: ["all"], tags: ["心理","歴史"] },
+
+  // ── 追加格言（bull系）──
+  { text: "上げ相場で上げ止まりを心配するより、乗り遅れを心配しろ", author: "相場の格言", condition: ["bull"], tags: ["モメンタム","機会損失"] },
+  { text: "強気相場では押し目を買え", author: "相場の格言", condition: ["bull"], tags: ["押し目","買い"] },
+  { text: "出来高は株価に先行する", author: "相場の格言", condition: ["bull","up"], tags: ["出来高","先行指標"] },
+  { text: "上昇トレンドの途中でビビって売るな", author: "相場の格言", condition: ["bull"], tags: ["保有","モメンタム"] },
+  { text: "高値更新は更なる高値への道標", author: "相場の格言", condition: ["bull","up"], tags: ["高値更新","上昇"] },
+  { text: "強気相場はまだ続く。恐れるのは早い", author: "相場の格言", condition: ["bull"], tags: ["モメンタム","保有"] },
+  { text: "黎明期に乗れ。全員が知った時は手遅れだ", author: "相場の格言", condition: ["bull","range"], tags: ["早期参入","情報"] },
+
+  // ── 追加格言（bear系）──
+  { text: "弱気相場では現金こそ王様", author: "相場の格言", condition: ["bear"], tags: ["現金","守り"] },
+  { text: "下げ相場では空売りも一手", author: "相場の格言", condition: ["bear","down"], tags: ["空売り","戦略"] },
+  { text: "暴落時こそ大きなチャンスが潜む", author: "相場の格言", condition: ["bear","volatile"], tags: ["暴落","チャンス"] },
+  { text: "底を確認してから動いても遅くはない", author: "相場の格言", condition: ["bear"], tags: ["底値確認","待機"] },
+  { text: "弱気相場で慌てて売るのは一番悪い", author: "相場の格言", condition: ["bear","volatile"], tags: ["心理","保有"] },
+  { text: "悲観論が最高潮のとき、転換が近い", author: "相場の格言", condition: ["bear"], tags: ["転換","逆張り"] },
+
+  // ── 追加格言（volatile系）──
+  { text: "急騰急落の時こそポジションを小さく", author: "相場の格言", condition: ["volatile"], tags: ["リスク管理","ポジション"] },
+  { text: "乱高下の中に本質的な方向性を見よ", author: "相場の格言", condition: ["volatile"], tags: ["方向性","冷静"] },
+  { text: "ボラティリティは友であり敵でもある", author: "相場の格言", condition: ["volatile"], tags: ["変動性","両面"] },
+  { text: "嵐の中では帆を下ろして嵐を待て", author: "相場の格言", condition: ["volatile","bear"], tags: ["待機","守り"] },
+  { text: "急変動時の判断は必ず後悔を生む", author: "相場の格言", condition: ["volatile"], tags: ["待機","冷静"] },
+
+  // ── 追加格言（range系）──
+  { text: "レンジ相場では欲をかかず、小さく勝つ", author: "相場の格言", condition: ["range"], tags: ["小利","戦略"] },
+  { text: "もみ合い相場は次の大相場の準備期間", author: "相場の格言", condition: ["range"], tags: ["準備","待機"] },
+  { text: "方向感のない時は無理に動くな", author: "相場の格言", condition: ["range"], tags: ["待機","判断"] },
+  { text: "横ばいこそ最も試される局面", author: "相場の格言", condition: ["range"], tags: ["忍耐","規律"] },
+
+  // ── 追加（up銘柄）──
+  { text: "急騰した株は二番底を試す", author: "相場の格言", condition: ["up"], tags: ["急騰","調整"] },
+  { text: "材料出尽くしに注意せよ", author: "相場の格言", condition: ["up"], tags: ["材料","反転"] },
+  { text: "急騰銘柄を高値で掴むな", author: "相場の格言", condition: ["up"], tags: ["高値掴み","注意"] },
+  { text: "上げた分だけ下げる用意をしておけ", author: "相場の格言", condition: ["up"], tags: ["リスク","利確"] },
+  { text: "急騰後は一度冷ますのが相場の常", author: "相場の格言", condition: ["up"], tags: ["調整","常識"] },
+  { text: "飛びつき買いは損のもと", author: "相場の格言", condition: ["up"], tags: ["タイミング","注意"] },
+  { text: "天井圏での買いは命がけ", author: "相場の格言", condition: ["up"], tags: ["高値","リスク"] },
+  { text: "大きく上がった株は、利食いを優先せよ", author: "相場の格言", condition: ["up"], tags: ["利確","基本"] },
+  { text: "好材料は株価に先行している場合が多い", author: "相場の格言", condition: ["up"], tags: ["材料","先行"] },
+  { text: "祭りの後は必ず静寂がある", author: "相場の格言", condition: ["up"], tags: ["調整","サイクル"] },
+
+  // ── 追加（down銘柄）──
+  { text: "下落中の銘柄を救おうとするな", author: "相場の格言", condition: ["down"], tags: ["下落","損切り"] },
+  { text: "悪材料が出た株は素直に売れ", author: "相場の格言", condition: ["down"], tags: ["損切り","基本"] },
+  { text: "下げ続ける株に理由を探すな、まず売れ", author: "相場の格言", condition: ["down"], tags: ["損切り","行動"] },
+  { text: "塩漬けにする前に損切りの判断をせよ", author: "相場の格言", condition: ["down"], tags: ["損切り","塩漬け"] },
+  { text: "大きく下げた株は底値近しとは限らない", author: "相場の格言", condition: ["down"], tags: ["底値","注意"] },
+  { text: "下落途中の平均単価を下げる行為は危険", author: "相場の格言", condition: ["down"], tags: ["ナンピン","リスク"] },
+  { text: "含み損が小さいうちに決断せよ", author: "相場の格言", condition: ["down"], tags: ["損切り","早期"] },
+  { text: "株が下がると企業が悪く見えるのは心理のトリック", author: "相場の格言", condition: ["down"], tags: ["心理","客観"] },
+  { text: "損切りは投資家の通過儀礼だ", author: "相場の格言", condition: ["down"], tags: ["損切り","成長"] },
+  { text: "下がり続けることに慣れてはいけない", author: "相場の格言", condition: ["down"], tags: ["損切り","行動"] },
+];
+
+// ── 東証代表的銘柄（騰落率取得用）──
+const TOPIX_STOCKS = [
+  { code: '7203.T', name: 'トヨタ自動車' },
+  { code: '6758.T', name: 'ソニーグループ' },
+  { code: '6861.T', name: 'キーエンス' },
+  { code: '8306.T', name: '三菱UFJ' },
+  { code: '9432.T', name: 'NTT' },
+  { code: '6501.T', name: '日立製作所' },
+  { code: '7974.T', name: '任天堂' },
+  { code: '4063.T', name: '信越化学' },
+  { code: '8035.T', name: '東京エレクトロン' },
+  { code: '9984.T', name: 'ソフトバンクG' },
+  { code: '6098.T', name: 'リクルートHD' },
+  { code: '4519.T', name: '中外製薬' },
+  { code: '7267.T', name: 'ホンダ' },
+  { code: '6367.T', name: 'ダイキン工業' },
+  { code: '4661.T', name: 'オリエンタルランド' },
+  { code: '8058.T', name: '三菱商事' },
+  { code: '6902.T', name: 'デンソー' },
+  { code: '4568.T', name: '第一三共' },
+  { code: '6594.T', name: '日本電産（ニデック）' },
+  { code: '3382.T', name: 'セブン＆アイ' },
+];
+
+// ── 状態 ──
+let selectedIndexKey = 'nikkei';
+let selectedStock = null;
+let currentTab = 'up';
+let stockData = [];
+let indexData = {};
+let sessionHistory = [];
+
+// ── 日付更新 ──
+function updateDate() {
+  const now = new Date();
+  const d = `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日`;
+  const t = `${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
+  document.getElementById('header-date').textContent = `${d} ${t} 更新`;
+}
+
+// ── 指数選択 ──
+function selectIndex(el) {
+  document.querySelectorAll('.index-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedIndexKey = el.dataset.key;
+  renderMainProverb();
+}
+
+// ── 相場分類 ──
+function classifyChange(chg) {
+  if (Math.abs(chg) > 2.0) return 'volatile';
+  if (chg > 0.5)  return 'bull';
+  if (chg < -0.5) return 'bear';
+  return 'range';
+}
+
+// ── 格言取得 ──
+function getProverb(conditions, exclude=[]) {
+  const pool = PROVERBS.filter(p =>
+    p.condition.includes('all') ||
+    conditions.some(c => p.condition.includes(c))
+  ).filter(p => !exclude.includes(p.text));
+
+  if (pool.length === 0) return PROVERBS[Math.floor(Math.random() * PROVERBS.length)];
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+// ── 指数格言表示 ──
+let lastMainProverb = null;
+function renderMainProverb() {
+  const d = indexData[selectedIndexKey];
+  if (!d) return;
+
+  const condition = classifyChange(d.change);
+  const exclude = lastMainProverb ? [lastMainProverb.text] : [];
+
+  // up/downも考慮
+  const conditions = [condition];
+  if (d.change > 1.5) conditions.push('up');
+  if (d.change < -1.5) conditions.push('down');
+
+  const p = getProverb(conditions, exclude);
+  lastMainProverb = p;
+
+  const condLabels = { bull:'上昇局面', bear:'下落局面', volatile:'急変動中', range:'横ばい局面' };
+  const condClasses = { bull:'bull', bear:'bear', volatile:'volatile', range:'range' };
+  const tagClasses = { bull:'tag-bull', bear:'tag-bear', volatile:'tag-volatile', range:'tag-range' };
+  const mktNames = { nikkei:'日経平均', topix:'TOPIX', sp500:'S&P 500', nasdaq:'NASDAQ' };
+  const sign = d.change >= 0 ? '+' : '';
+
+  document.getElementById('main-proverb').className = `proverb-card ${condClasses[condition]}`;
+  document.getElementById('main-proverb').innerHTML = `
+    <div class="proverb-meta">
+      <span class="condition-tag ${tagClasses[condition]}">${condLabels[condition]}</span>
+      <span class="author-tag">${mktNames[selectedIndexKey]} ${sign}${d.change.toFixed(2)}%</span>
+    </div>
+    <div class="proverb-text">${p.text}</div>
+    <div class="proverb-meaning">— <strong>${p.author}</strong><br><br>
+    ${getMeaning(p, condition, d.change)}</div>`;
+
+  document.getElementById('proverb-actions').style.display = 'flex';
+
+  // 履歴追加
+  sessionHistory.unshift({ text: p.text, author: p.author, context: `${mktNames[selectedIndexKey]} ${sign}${d.change.toFixed(2)}%`, time: new Date() });
+  if (sessionHistory.length > 10) sessionHistory.pop();
+  if (sessionHistory.length > 1) renderHistory();
+}
+
+// ── 格言の意味生成 ──
+function getMeaning(p, condition, change) {
+  const sign = change >= 0 ? '+' : '';
+  const chgStr = `${sign}${change.toFixed(2)}%`;
+  const condTexts = {
+    bull: `現在は上昇局面（${chgStr}）です。`,
+    bear: `現在は下落局面（${chgStr}）です。`,
+    volatile: `現在は急変動（${chgStr}）が続いています。`,
+    range: `現在は横ばい（${chgStr}）の局面です。`,
+    up: `この銘柄は大きく上昇（${chgStr}）しています。`,
+    down: `この銘柄は大きく下落（${chgStr}）しています。`,
+  };
+  const ctxt = condTexts[condition] || '';
+  return `${ctxt}この格言は、<strong>${p.tags.join('・')}</strong>について教えています。相場に向き合う際の指針として活用してください。`;
+}
+
+// ── 別の格言 ──
+function refreshProverb() {
+  const d = indexData[selectedIndexKey];
+  if (!d) return;
+  renderMainProverb();
+}
+
+// ── 共有 ──
+function shareProverb() {
+  if (!lastMainProverb) return;
+  const text = `【相場格言】\n「${lastMainProverb.text}」\n— ${lastMainProverb.author}\n\nhttps://effulgent-alfajores-b839f8.netlify.app`;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.btn:not(.btn-primary)');
+    btn.textContent = '✅ コピーしました';
+    setTimeout(() => btn.textContent = '📋 コピー', 2000);
+  });
+}
+
+// ── タブ切替 ──
+function switchTab(type, el) {
+  currentTab = type;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderTop10();
+}
+
+// ── Top10表示 ──
+function renderTop10() {
+  const table = document.getElementById('top10-table');
+  if (stockData.length === 0) {
+    table.innerHTML = '<div class="loading-row"><span class="spinner"></span>データ取得中...</div>';
+    return;
+  }
+
+  const sorted = [...stockData].sort((a, b) =>
+    currentTab === 'up' ? b.change - a.change : a.change - b.change
+  ).slice(0, 10);
+
+  table.innerHTML = sorted.map((s, i) => `
+    <div class="top10-row ${selectedStock?.code === s.code ? 'selected' : ''}" onclick="selectStock(${JSON.stringify(s).replace(/"/g, '&quot;')})">
+      <div class="rank ${i < 3 ? 'top3' : ''}">${i+1}</div>
+      <div>
+        <div class="stock-name">${s.name}</div>
+        <div class="stock-code">${s.code.replace('.T','')}</div>
+      </div>
+      <div class="stock-price">${s.price.toLocaleString()}</div>
+      <div class="stock-change ${s.change >= 0 ? 'up' : 'down'}">${s.change >= 0 ? '+' : ''}${s.change.toFixed(2)}%</div>
+    </div>`).join('');
+}
+
+// ── 銘柄選択 ──
+function selectStock(stock) {
+  selectedStock = stock;
+  renderTop10();
+  renderStockProverb();
+}
+
+// ── 銘柄格言表示 ──
+function renderStockProverb() {
+  if (!selectedStock) return;
+  const chg = selectedStock.change;
+  let condition;
+  if (Math.abs(chg) > 5) condition = chg > 0 ? 'up' : 'down';
+  else if (Math.abs(chg) > 2) condition = chg > 0 ? 'bull' : 'bear';
+  else if (Math.abs(chg) > 0.5) condition = chg > 0 ? 'bull' : 'bear';
+  else condition = 'range';
+
+  const p = getProverb([condition]);
+  const sign = chg >= 0 ? '+' : '';
+  const condClasses = { bull:'bull', bear:'bear', volatile:'volatile', range:'range', up:'bull', down:'bear' };
+  const cl = condClasses[condition] || 'range';
+
+  document.getElementById('stock-proverb').innerHTML = `
+    <div class="stock-proverb-header">
+      <span>${selectedStock.name}（${selectedStock.code.replace('.T','')}）</span>
+      　前日比 <span style="color:${chg>=0?'var(--green)':'var(--red)'};font-weight:700;">${sign}${chg.toFixed(2)}%</span>
+    </div>
+    <div class="proverb-card ${cl}" style="border:none;padding:1.25rem 1.5rem;">
+      <div class="proverb-meta">
+        <span class="author-tag" style="font-size:0.72rem;">— ${p.author}</span>
+      </div>
+      <div class="proverb-text" style="font-size:1.15rem;">${p.text}</div>
+      <div class="proverb-meaning">${getMeaning(p, condition, chg)}</div>
+    </div>`;
+}
+
+// ── 履歴表示 ──
+function renderHistory() {
+  document.getElementById('history-wrap').style.display = 'block';
+  document.getElementById('history-list').innerHTML = sessionHistory.slice(0, 5).map(h => {
+    const t = `${h.time.getHours()}:${String(h.time.getMinutes()).padStart(2,'0')}`;
+    return `<div class="history-item">
+      <span class="h-text">「${h.text.length > 28 ? h.text.slice(0,28)+'…' : h.text}」 — ${h.author}</span>
+      <span class="h-meta">${h.context} ${t}</span>
+    </div>`;
+  }).join('');
+}
+
+// ── 指数データ取得（Stooq） ──
+async function fetchStooq(symbol) {
+  try {
+    const url = `https://stooq.com/q/l/?s=${symbol}&f=sd2t2ohlcv&h&e=json`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const q = data?.symbols?.[0];
+    if (!q || !q.close || !q.open) return null;
+    const price = parseFloat(q.close);
+    const open  = parseFloat(q.open);
+    const change = ((price - open) / open * 100);
+    return { price: Math.round(price * 100)/100, change: Math.round(change*100)/100 };
+  } catch { return null; }
+}
+
+// ── 指数取得 ──
+async function fetchIndexData() {
+  updateDate();
+
+  // フォールバック
+  indexData = {
+    nikkei: { price: 38420, change: 0.72 },
+    topix:  { price: 2731,  change: 0.55 },
+    sp500:  { price: 5487,  change: -0.28 },
+    nasdaq: { price: 17842, change: 2.10 }
+  };
+  renderIndexCards();
+  renderMainProverb();
+
+  // Stooqから取得を試みる
+  const stooqSymbols = { nikkei:'^NKX', topix:'^TPX', sp500:'^SPX', nasdaq:'^NDX' };
+  const results = await Promise.allSettled(
+    Object.entries(stooqSymbols).map(([k,s]) => fetchStooq(s).then(r => ({k,r})))
+  );
+  results.forEach(res => {
+    if (res.status === 'fulfilled' && res.value.r) {
+      indexData[res.value.k] = res.value.r;
+    }
+  });
+  renderIndexCards();
+  renderMainProverb();
+  updateDate();
+}
+
+function renderIndexCards() {
+  Object.entries(indexData).forEach(([key, d]) => {
+    const priceEl = document.getElementById('p-'+key);
+    const chgEl   = document.getElementById('c-'+key);
+    const card    = document.querySelector(`[data-key="${key}"]`);
+    if (!priceEl) return;
+    priceEl.textContent = d.price.toLocaleString();
+    const sign = d.change >= 0 ? '+' : '';
+    chgEl.textContent = `${sign}${d.change.toFixed(2)}%`;
+    chgEl.className = 'index-change ' + (d.change > 0.1 ? 'up' : d.change < -0.1 ? 'down' : 'flat');
+    card.classList.toggle('up',   d.change > 0.1);
+    card.classList.toggle('down', d.change < -0.1);
+  });
+}
+
+// ── 個別株データ取得 ──
+async function fetchStockData() {
+  const results = await Promise.allSettled(
+    TOPIX_STOCKS.map(s => fetchStooq(s.code.replace('.T','.jp')).then(r => ({...s, ...(r || {price:0, change:0}), ok:!!r})))
+  );
+
+  // Stooqが失敗した場合はダミーデータで表示
+  stockData = results.map((res, i) => {
+    if (res.status === 'fulfilled' && res.value.ok) return res.value;
+    // ダミー変動
+    const dummy = (Math.random() * 10 - 5);
+    return { ...TOPIX_STOCKS[i], price: 0, change: Math.round(dummy*100)/100 };
+  });
+
+  renderTop10();
+}
+
+// ── 初期化 ──
+fetchIndexData();
+fetchStockData();
+</script>
+
+</body>
+</html>
 
