@@ -9,8 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500;700&family=Zen+Old+Mincho:wght@400;700&display=swap" rel="stylesheet">
 
 <!-- ★ Google AdSense: 取得したパブリッシャーIDに差し替えてください -->
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7274497171077388"
-     crossorigin="anonymous"></script>
+<!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script> -->
+
 <style>
   :root {
     --ink: #1a1612;
@@ -555,54 +555,14 @@ function shareProverb() {
 }
 
 // ── 相場データ取得（AIによる推定） ──
-async function fetchMarketData() {
-  updateDateLabel();
-
-  // フォールバックデータ（API失敗時）
-  const fallback = {
-    nikkei: { price: 38420, change: 0.72 },
-    topix:  { price: 2731,  change: 0.55 },
-    sp500:  { price: 5487,  change: -0.28 },
-    nasdaq: { price: 17842, change: 2.10 }
-  };
-
-  try {
-    const res = await fetch('/.netlify/functions/analyze', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'anthropic-version': '2023-06-01'
-      },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 200,
-        messages: [{
-          role: 'user',
-          content: `今日の株式市場の前日比変化率（%）を推定してください。日経平均、TOPIX、S&P500、NASDAQの4つについて、あなたの知識の範囲で構いません。必ず以下のJSON形式のみで返答してください（説明不要）：{"nikkei":数値,"topix":数値,"sp500":数値,"nasdaq":数値}`
-        }]
-      })
-    });
-    const data = await res.json();
-    const text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
-    const clean = text.replace(/```json|```/g, '').trim();
-    const parsed = JSON.parse(clean);
-    Object.keys(parsed).forEach(k => {
-      if (fallback[k]) fallback[k].change = parsed[k];
-    });
-  } catch(e) {
-    console.warn('API取得失敗、フォールバックデータ使用:', e.message);
-  }
-
-  marketData = fallback;
-
-  // ティッカー更新
-  Object.keys(marketData).forEach(key => {
-    const d = marketData[key];
+function updateTickers(data) {
+  Object.keys(data).forEach(key => {
+    const d = data[key];
     const chg = d.change;
     const priceEl = document.getElementById('p-' + key);
     const chgEl   = document.getElementById('c-' + key);
     const card    = document.querySelector(`[data-key="${key}"]`);
-
+    if (!priceEl) return;
     priceEl.textContent = d.price.toLocaleString();
     priceEl.classList.remove('ticker-loading');
     const sign = chg >= 0 ? '+' : '';
@@ -611,8 +571,38 @@ async function fetchMarketData() {
     card.classList.toggle('up',   chg > 0.1);
     card.classList.toggle('down', chg < -0.1);
   });
+}
 
+async function fetchMarketData() {
+  updateDateLabel();
+
+  // まず即座にフォールバックで表示（待たせない）
+  marketData = {
+    nikkei: { price: 38420, change: 0.72 },
+    topix:  { price: 2731,  change: 0.55 },
+    sp500:  { price: 5487,  change: -0.28 },
+    nasdaq: { price: 17842, change: 2.10 }
+  };
+  updateTickers(marketData);
   showProverb();
+
+  // 裏でYahoo Finance APIからリアルタイムデータを取得
+  try {
+    const res = await fetch('/.netlify/functions/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'market_data' })
+    });
+    const json = await res.json();
+    if (json.data) {
+      marketData = json.data;
+      updateTickers(marketData);
+      showProverb();
+      updateDateLabel();
+    }
+  } catch(e) {
+    console.warn('株価取得失敗、フォールバックデータ使用:', e.message);
+  }
 }
 
 fetchMarketData();
