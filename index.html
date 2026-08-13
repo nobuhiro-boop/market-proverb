@@ -615,8 +615,8 @@ let indexData = {};
 let sessionHistory = [];
 
 // ── 日付更新 ──
-function updateDate() {
-  const now = new Date();
+function updateDate(isoString) {
+  const now = isoString ? new Date(isoString) : new Date();
   const d = `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日`;
   const t = `${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
   document.getElementById('header-date').textContent = `${d} ${t} 更新`;
@@ -653,7 +653,8 @@ function getProverb(conditions, exclude=[]) {
 let lastMainProverb = null;
 function renderMainProverb() {
   const d = indexData[selectedIndexKey];
-  if (!d) return;
+  // 取得失敗の指数では格言を出さない（架空の騰落率で判定させない）
+  if (!d || d.ok === false || typeof d.change !== 'number') return;
 
   const condition = classifyChange(d.change);
   const exclude = lastMainProverb ? [lastMainProverb.text] : [];
@@ -709,7 +710,8 @@ function getMeaning(p, condition, change) {
 // ── 別の格言 ──
 function refreshProverb() {
   const d = indexData[selectedIndexKey];
-  if (!d) return;
+  // 取得失敗の指数では格言を出さない（架空の騰落率で判定させない）
+  if (!d || d.ok === false || typeof d.change !== 'number') return;
   renderMainProverb();
 }
 
@@ -804,48 +806,53 @@ function renderHistory() {
   }).join('');
 }
 
-// ── 指数データ取得（Stooq） ──
-async function fetchStooq(symbol) {
-  try {
-    const url = `https://stooq.com/q/l/?s=${symbol}&f=sd2t2ohlcv&h&e=json`;
-    const res = await fetch(url);
-    const data = await res.json();
-    const q = data?.symbols?.[0];
-    if (!q || !q.close || !q.open) return null;
-    const price = parseFloat(q.close);
-    const open  = parseFloat(q.open);
-    const change = ((price - open) / open * 100);
-    return { price: Math.round(price * 100)/100, change: Math.round(change*100)/100 };
-  } catch { return null; }
+// ── 指数・株価取得（Netlify Function 経由）──
+// ブラウザから金融データAPIを直接 fetch すると CORS で弾かれるため、
+// サーバー側の /.netlify/functions/market-data が代理取得して返す。
+// 固定値・ダミー変動は使わない（取れなければ「取得失敗」を表示する）。
+const MARKET_DATA_ENDPOINT = '/.netlify/functions/market-data';
+
+function setMarketError(msg) {
+  document.getElementById('header-date').textContent = `相場データ取得失敗（${msg}）`;
+  const table = document.getElementById('top10-table');
+  if (table && stockData.length === 0) {
+    table.innerHTML = '<div class="loading-row">相場データを取得できませんでした。時間をおいて再読み込みしてください。</div>';
+  }
 }
 
-// ── 指数取得 ──
-async function fetchIndexData() {
-  updateDate();
+async function fetchMarketData() {
+  document.getElementById('header-date').textContent = '相場データ取得中...';
 
-  // フォールバック
-  indexData = {
-    nikkei: { price: 38420, change: 0.72 },
-    topix:  { price: 2731,  change: 0.55 },
-    sp500:  { price: 5487,  change: -0.28 },
-    nasdaq: { price: 17842, change: 2.10 }
-  };
-  renderIndexCards();
-  renderMainProverb();
+  try {
+    const res = await fetch(`${MARKET_DATA_ENDPOINT}?t=${Date.now()}`, {
+      headers: { 'Accept': 'application/json' }
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
-  // Stooqから取得を試みる
-  const stooqSymbols = { nikkei:'^NKX', topix:'^TPX', sp500:'^SPX', nasdaq:'^NDX' };
-  const results = await Promise.allSettled(
-    Object.entries(stooqSymbols).map(([k,s]) => fetchStooq(s).then(r => ({k,r})))
-  );
-  results.forEach(res => {
-    if (res.status === 'fulfilled' && res.value.r) {
-      indexData[res.value.k] = res.value.r;
+    const data = await res.json();
+
+    // ── 指数 ──
+    indexData = data.indices || {};
+    renderIndexCards();
+    renderMainProverb();
+
+    // ── 個別株（取得できた銘柄のみランキング対象）──
+    const names = new Map(TOPIX_STOCKS.map(s => [s.code, s.name]));
+    stockData = (data.stocks || [])
+      .filter(s => s.ok && typeof s.change === 'number')
+      .map(s => ({ ...s, name: names.get(s.code) || s.name }));
+    renderTop10();
+
+    if (stockData.length === 0) {
+      setMarketError('銘柄データなし');
+      return;
     }
-  });
-  renderIndexCards();
-  renderMainProverb();
-  updateDate();
+
+    updateDate(data.updatedAt);
+  } catch (e) {
+    console.warn('相場データ取得失敗:', e.message);
+    setMarketError(e.message);
+  }
 }
 
 function renderIndexCards() {
@@ -853,7 +860,17 @@ function renderIndexCards() {
     const priceEl = document.getElementById('p-'+key);
     const chgEl   = document.getElementById('c-'+key);
     const card    = document.querySelector(`[data-key="${key}"]`);
-    if (!priceEl) return;
+    if (!priceEl || !chgEl || !card) return;
+
+    // 取得できなかった指数は数字を作らず「—」を出す
+    if (!d || d.ok === false || typeof d.price !== 'number' || typeof d.change !== 'number') {
+      priceEl.textContent = '—';
+      chgEl.textContent   = '取得失敗';
+      chgEl.className     = 'index-change flat';
+      card.classList.remove('up', 'down');
+      return;
+    }
+
     priceEl.textContent = d.price.toLocaleString();
     const sign = d.change >= 0 ? '+' : '';
     chgEl.textContent = `${sign}${d.change.toFixed(2)}%`;
@@ -863,28 +880,9 @@ function renderIndexCards() {
   });
 }
 
-// ── 個別株データ取得 ──
-async function fetchStockData() {
-  const results = await Promise.allSettled(
-    TOPIX_STOCKS.map(s => fetchStooq(s.code.replace('.T','.jp')).then(r => ({...s, ...(r || {price:0, change:0}), ok:!!r})))
-  );
-
-  // Stooqが失敗した場合はダミーデータで表示
-  stockData = results.map((res, i) => {
-    if (res.status === 'fulfilled' && res.value.ok) return res.value;
-    // ダミー変動
-    const dummy = (Math.random() * 10 - 5);
-    return { ...TOPIX_STOCKS[i], price: 0, change: Math.round(dummy*100)/100 };
-  });
-
-  renderTop10();
-}
-
 // ── 初期化 ──
-fetchIndexData();
-fetchStockData();
+fetchMarketData();
 </script>
 
 </body>
 </html>
-
