@@ -1,0 +1,17 @@
+# netlify.toml — Netlify のビルド設定を明示的に固定する
+#
+# これが無いと netlify/functions 配下が Functions として認識されず、
+# /.netlify/functions/xxx が 404 になることがある。
+# （今回の「株価が固定値のまま」の直接の原因）
+
+[build]
+  # 静的ファイル（index.html / privacy.html）はリポジトリ直下
+  publish = "."
+  # Functions のソースディレクトリ
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+[functions]
+  node_bundler = "esbuild"
